@@ -295,6 +295,23 @@ async function initializeCollections() {
       await db.createCollection("app_data");
       console.log("✅ App data collection initialized");
     }
+
+    // Create user_modules collection for module-based access control
+    if (!collectionNames.includes("user_modules")) {
+      await db.createCollection("user_modules");
+      // Initialize with admin user having all modules
+      const adminUserModules = [
+        { user_id: "admin", module_key: "DASHBOARD" },
+        { user_id: "admin", module_key: "CATEGORY_UNIT" },
+        { user_id: "admin", module_key: "RAW_MATERIAL" },
+        { user_id: "admin", module_key: "RAW_MATERIAL_COSTING" },
+        { user_id: "admin", module_key: "USER_MANAGEMENT" },
+        { user_id: "admin", module_key: "REPORTS" },
+        { user_id: "admin", module_key: "SETTINGS" },
+      ] as any[];
+      await db.collection("user_modules").insertMany(adminUserModules);
+      console.log("✅ User modules collection initialized");
+    }
   } catch (error) {
     console.error("Error initializing collections:", error);
   }

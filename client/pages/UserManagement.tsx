@@ -34,6 +34,17 @@ interface Permission {
   description: string;
 }
 
+// Available modules for assignment
+const AVAILABLE_MODULES = [
+  { key: "DASHBOARD", label: "Dashboard" },
+  { key: "CATEGORY_UNIT", label: "Category & Unit" },
+  { key: "RAW_MATERIAL", label: "Raw Material" },
+  { key: "RAW_MATERIAL_COSTING", label: "Raw Material Costing" },
+  { key: "USER_MANAGEMENT", label: "User Management" },
+  { key: "REPORTS", label: "Reports" },
+  { key: "SETTINGS", label: "Settings" },
+];
+
 export default function UserManagement() {
   const navigate = useNavigate();
   const { hasPermission } = useAuth();
@@ -48,7 +59,7 @@ export default function UserManagement() {
   );
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
-  const [selectedPermissions, setSelectedPermissions] = useState<string[]>([]);
+  const [selectedModules, setSelectedModules] = useState<string[]>([]);
 
   const [formData, setFormData] = useState({
     username: "",
@@ -56,6 +67,7 @@ export default function UserManagement() {
     password: "",
     role_id: "2",
   });
+  const [editingUserId, setEditingUserId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!hasPermission("user_manage")) {
@@ -132,42 +144,107 @@ export default function UserManagement() {
       return;
     }
 
+    if (selectedModules.length === 0) {
+      setMessage("Please select at least one module");
+      setMessageType("error");
+      return;
+    }
+
     try {
-      // Filter out invalid permissions (keep only numeric IDs)
-      const validPermissions = selectedPermissions
-        .map((p) => parseInt(p))
-        .filter((num) => !isNaN(num));
+      if (editingUserId) {
+        // Update existing user
+        const response = await fetch(`/api/users/${editingUserId}`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            email: formData.email,
+            role_id: parseInt(formData.role_id),
+            modules: selectedModules,
+          }),
+        });
 
-      const response = await fetch("/api/users", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          ...formData,
-          role_id: parseInt(formData.role_id),
-          permissions: validPermissions,
-        }),
-      });
+        const data = await response.json();
 
-      const data = await response.json();
-
-      if (response.ok && data.success) {
-        setMessage("User created successfully");
-        setMessageType("success");
-        setFormData({ username: "", email: "", password: "", role_id: "2" });
-        setSelectedPermissions([]);
-        setShowForm(false);
-        fetchUsers();
+        if (response.ok && data.success) {
+          setMessage("User updated successfully");
+          setMessageType("success");
+          setFormData({ username: "", email: "", password: "", role_id: "2" });
+          setSelectedModules([]);
+          setShowForm(false);
+          setEditingUserId(null);
+          fetchUsers();
+        } else {
+          setMessage(data.message || "Failed to update user");
+          setMessageType("error");
+        }
       } else {
-        setMessage(data.message || "Failed to create user");
-        setMessageType("error");
+        // Create new user
+        const response = await fetch("/api/users", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            ...formData,
+            role_id: parseInt(formData.role_id),
+            modules: selectedModules,
+          }),
+        });
+
+        const data = await response.json();
+
+        if (response.ok && data.success) {
+          setMessage("User created successfully");
+          setMessageType("success");
+          setFormData({ username: "", email: "", password: "", role_id: "2" });
+          setSelectedModules([]);
+          setShowForm(false);
+          fetchUsers();
+        } else {
+          setMessage(data.message || "Failed to create user");
+          setMessageType("error");
+        }
       }
     } catch (error) {
-      console.error("Error creating user:", error);
+      console.error("Error saving user:", error);
       setMessage("Connection error. Please try again.");
       setMessageType("error");
     }
+  };
+
+  const handleEditUser = async (user: User) => {
+    try {
+      // Fetch user with modules
+      const response = await fetch(`/api/users/${user._id}`);
+      const data = await response.json();
+
+      if (data.success && data.data) {
+        const userData = data.data;
+        setFormData({
+          username: userData.username,
+          email: userData.email,
+          password: "",
+          role_id: userData.role_id.toString(),
+        });
+        setSelectedModules(userData.modules || []);
+        setEditingUserId(user._id);
+        setShowForm(true);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    } catch (error) {
+      console.error("Error fetching user:", error);
+      setMessage("Failed to load user details");
+      setMessageType("error");
+    }
+  };
+
+  const handleCancelEdit = () => {
+    setFormData({ username: "", email: "", password: "", role_id: "2" });
+    setSelectedModules([]);
+    setShowForm(false);
+    setEditingUserId(null);
   };
 
   const handleDeleteUser = async (userId: string, username: string) => {
@@ -232,12 +309,11 @@ export default function UserManagement() {
     return roles.find((r) => r.role_id === roleId)?.role_name || "Unknown";
   };
 
-  const handleTogglePermission = (permissionId: string | number) => {
-    const strId = String(permissionId);
-    setSelectedPermissions((prev) =>
-      prev.includes(strId)
-        ? prev.filter((id) => id !== strId)
-        : [...prev, strId],
+  const handleToggleModule = (moduleKey: string) => {
+    setSelectedModules((prev) =>
+      prev.includes(moduleKey)
+        ? prev.filter((key) => key !== moduleKey)
+        : [...prev, moduleKey],
     );
   };
 
@@ -377,49 +453,46 @@ export default function UserManagement() {
                 </div>
               </div>
 
-              {/* Permissions Display */}
+              {/* Modules Selection */}
               <div className="mt-6 p-4 bg-slate-50 dark:bg-slate-700/50 rounded-lg border border-slate-200 dark:border-slate-600">
                 <h4 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-4">
-                  Permissions for Selected Role
+                  Select Modules to Grant Access
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {permissions
-                    .filter((perm) => perm.permission_id) // Only show permissions with valid IDs
-                    .map((perm) => {
-                      const permKey = String(perm.permission_id);
-                      const isChecked = selectedPermissions.includes(permKey);
-                      return (
-                        <label
-                          key={permKey}
-                          className={`flex items-start gap-3 p-3 rounded cursor-pointer transition-all border ${
-                            isChecked
-                              ? "bg-teal-50 dark:bg-teal-900/30 border-teal-300 dark:border-teal-700"
-                              : "border-slate-200 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700/50"
-                          }`}
-                        >
-                          <input
-                            type="checkbox"
-                            checked={isChecked}
-                            onChange={() => handleTogglePermission(permKey)}
-                            className="w-5 h-5 rounded border-2 border-teal-500 mt-0.5 flex-shrink-0 cursor-pointer accent-teal-500"
-                          />
-                          <div className="flex-1 min-w-0">
-                            <p
-                              className={`text-sm font-medium ${
-                                isChecked
-                                  ? "text-teal-700 dark:text-teal-300"
-                                  : "text-slate-700 dark:text-slate-300"
-                              }`}
-                            >
-                              {perm.description}
-                            </p>
-                            <p className="text-xs text-slate-500 dark:text-slate-400">
-                              {perm.permission_key}
-                            </p>
-                          </div>
-                        </label>
-                      );
-                    })}
+                  {AVAILABLE_MODULES.map((module) => {
+                    const isChecked = selectedModules.includes(module.key);
+                    return (
+                      <label
+                        key={module.key}
+                        className={`flex items-start gap-3 p-3 rounded cursor-pointer transition-all border ${
+                          isChecked
+                            ? "bg-teal-50 dark:bg-teal-900/30 border-teal-300 dark:border-teal-700"
+                            : "border-slate-200 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700/50"
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={isChecked}
+                          onChange={() => handleToggleModule(module.key)}
+                          className="w-5 h-5 rounded border-2 border-teal-500 mt-0.5 flex-shrink-0 cursor-pointer accent-teal-500"
+                        />
+                        <div className="flex-1 min-w-0">
+                          <p
+                            className={`text-sm font-medium ${
+                              isChecked
+                                ? "text-teal-700 dark:text-teal-300"
+                                : "text-slate-700 dark:text-slate-300"
+                            }`}
+                          >
+                            {module.label}
+                          </p>
+                          <p className="text-xs text-slate-500 dark:text-slate-400">
+                            {module.key}
+                          </p>
+                        </div>
+                      </label>
+                    );
+                  })}
                 </div>
               </div>
 
@@ -434,7 +507,7 @@ export default function UserManagement() {
                   type="button"
                   onClick={() => {
                     setShowForm(false);
-                    setSelectedPermissions([]);
+                    setSelectedModules([]);
                   }}
                   className="flex-1 bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-900 dark:text-white font-semibold py-2.5 px-4 rounded-lg transition-colors"
                 >

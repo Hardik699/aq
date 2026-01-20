@@ -7,12 +7,13 @@ import {
   Menu,
   X,
   Users,
+  LayoutGrid,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 
 export function Sidebar() {
   const location = useLocation();
-  const { hasPermission } = useAuth();
+  const { hasPermission, canAccess } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const [expandedMenu, setExpandedMenu] = useState<string | null>(null);
 
@@ -26,44 +27,72 @@ export function Sidebar() {
     );
   };
 
+  const checkAccess = (item: any) => {
+    // If item has a module field, check module access
+    if (item.module) {
+      return canAccess(item.module);
+    }
+    // Otherwise check permission
+    if (item.permission) {
+      return hasPermission(item.permission);
+    }
+    // No restriction
+    return true;
+  };
+
   const menuItems = [
+    {
+      label: "Dashboard",
+      path: "/dashboard",
+      icon: LayoutGrid,
+      module: "DASHBOARD",
+    },
     {
       label: "Category/Unit",
       icon: Package,
-      permission: "category_view",
+      module: "CATEGORY_UNIT",
       submenu: [
-        { label: "Create Category", path: "/create-category", permission: "category_add" },
-        { label: "Create Sub Category", path: "/create-subcategory", permission: "subcategory_add" },
+        {
+          label: "Create Category",
+          path: "/create-category",
+          permission: "category_add",
+        },
+        {
+          label: "Create Sub Category",
+          path: "/create-subcategory",
+          permission: "subcategory_add",
+        },
         { label: "Create Unit", path: "/create-unit", permission: "unit_add" },
-        { label: "Create Vendor", path: "/create-vendor", permission: "vendor_add" },
+        {
+          label: "Create Vendor",
+          path: "/create-vendor",
+          permission: "vendor_add",
+        },
       ],
     },
     {
       label: "Raw Material",
       path: "/raw-materials",
       icon: Package,
-      permission: "rm_view",
+      module: "RAW_MATERIAL",
     },
     {
       label: "Raw Material Costing",
       path: "/rmc",
       icon: List,
-      permission: "recipe_view",
+      module: "RAW_MATERIAL_COSTING",
     },
     {
       label: "User Management",
       path: "/users",
       icon: Users,
-      permission: "user_manage",
+      module: "USER_MANAGEMENT",
     },
   ];
 
   const renderSubmenu = (submenu: any[], level = 0, parentLabel?: string) => {
-    // Filter items by permission
-    const filteredSubmenu = submenu.filter((item) => {
-      if (!item.permission) return true;
-      return hasPermission(item.permission);
-    });
+    // Filter items by permission/module
+    const filteredSubmenu = submenu.filter((item) => checkAccess(item));
 
     if (filteredSubmenu.length === 0) return null;
 
@@ -147,11 +176,7 @@ export function Sidebar() {
       >
         <nav className="p-4 pt-6 space-y-2">
           {menuItems
-            .filter((item) => {
-              // Show item if no permission required, or user has the permission
-              if (!item.permission) return true;
-              return hasPermission(item.permission);
-            })
+            .filter((item) => checkAccess(item))
             .map((item, index) => (
               <div key={index}>
                 {item.submenu ? (

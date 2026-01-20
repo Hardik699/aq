@@ -120,6 +120,15 @@ export default function RMDetail() {
     billNumber: "",
   });
 
+  // Calculate total price whenever quantity or price changes
+  const totalPrice =
+    addPriceFormData.quantity && addPriceFormData.price
+      ? (
+          parseFloat(addPriceFormData.quantity) *
+          parseFloat(addPriceFormData.price)
+        ).toFixed(2)
+      : "0.00";
+
   useEffect(() => {
     const token = localStorage.getItem("auth_token");
     if (!token) {
@@ -441,6 +450,7 @@ export default function RMDetail() {
           vendorId: addPriceFormData.vendorId,
           quantity: parseFloat(addPriceFormData.quantity),
           price: parseFloat(addPriceFormData.price),
+          billNumber: addPriceFormData.billNumber,
         }),
       });
 
@@ -449,7 +459,12 @@ export default function RMDetail() {
         setMessage("Price added successfully");
         setMessageType("success");
         setShowAddPriceForm(false);
-        setAddPriceFormData({ vendorId: "", quantity: "", price: "" });
+        setAddPriceFormData({
+          vendorId: "",
+          quantity: "",
+          price: "",
+          billNumber: "",
+        });
         setTimeout(() => {
           fetchAllData();
         }, 500);
@@ -801,7 +816,8 @@ export default function RMDetail() {
                             {purchase.quantity} {formatUnit(purchase.unitName)}
                           </td>
                           <td className="px-6 py-4 text-sm font-semibold text-teal-600 dark:text-teal-400">
-                            ₹{purchase.price.toFixed(2)}/{formatUnit(purchase.unitName)}
+                            ₹{purchase.price.toFixed(2)}/
+                            {formatUnit(purchase.unitName)}
                           </td>
                           <td className="px-6 py-4 text-sm font-semibold text-slate-900 dark:text-white">
                             ₹{totalAmount.toFixed(2)}
@@ -1074,17 +1090,6 @@ export default function RMDetail() {
                 <ChefHat className="w-4 h-4 inline mr-2" />
                 Recipe
               </button>
-              <button
-                onClick={() => setActiveTab("price-history")}
-                className={`flex-shrink-0 px-6 py-4 text-sm font-medium transition-colors border-b-2 ${
-                  activeTab === "price-history"
-                    ? "border-teal-600 text-teal-600 dark:text-teal-400"
-                    : "border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-300"
-                }`}
-              >
-                <History className="w-4 h-4 inline mr-2" />
-                Price History
-              </button>
             </div>
           </div>
 
@@ -1172,7 +1177,7 @@ export default function RMDetail() {
                 {/* Add Price Form */}
                 {showAddPriceForm && (
                   <div className="bg-slate-50 dark:bg-slate-700/30 rounded-lg border border-slate-200 dark:border-slate-600 p-4 space-y-3">
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
                         <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wide mb-2">
                           Select Vendor
@@ -1197,6 +1202,26 @@ export default function RMDetail() {
                       </div>
                       <div>
                         <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wide mb-2">
+                          Bill Number (Optional)
+                        </label>
+                        <input
+                          type="text"
+                          value={addPriceFormData.billNumber}
+                          onChange={(e) =>
+                            setAddPriceFormData({
+                              ...addPriceFormData,
+                              billNumber: e.target.value,
+                            })
+                          }
+                          placeholder="Enter bill number"
+                          className="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500 transition-colors text-sm"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wide mb-2">
                           Quantity
                         </label>
                         <input
@@ -1208,33 +1233,45 @@ export default function RMDetail() {
                               quantity: e.target.value,
                             })
                           }
-                          placeholder="Enter quantity"
+                          placeholder="Qty"
                           className="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500 transition-colors text-sm"
                         />
                       </div>
                       <div>
                         <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wide mb-2">
-                          Price (₹/{formatUnit(rawMaterial.unitName)})
+                          Unit
                         </label>
-                        <div className="flex items-center gap-2">
-                          <input
-                            type="number"
-                            value={addPriceFormData.price}
-                            onChange={(e) =>
-                              setAddPriceFormData({
-                                ...addPriceFormData,
-                                price: e.target.value,
-                              })
-                            }
-                            placeholder="Enter price"
-                            className="flex-1 px-3 py-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500 transition-colors text-sm"
-                          />
-                          <span className="text-sm font-semibold text-slate-600 dark:text-slate-400 min-w-fit">
-                            /{formatUnit(rawMaterial.unitName)}
-                          </span>
+                        <div className="px-3 py-2 rounded-lg bg-slate-200 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white text-sm flex items-center">
+                          {formatUnit(rawMaterial.unitName) || "-"}
+                        </div>
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wide mb-2">
+                          Unit Price (₹)
+                        </label>
+                        <input
+                          type="number"
+                          value={addPriceFormData.price}
+                          onChange={(e) =>
+                            setAddPriceFormData({
+                              ...addPriceFormData,
+                              price: e.target.value,
+                            })
+                          }
+                          placeholder="Price"
+                          className="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500 transition-colors text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wide mb-2">
+                          Total Price (₹)
+                        </label>
+                        <div className="px-3 py-2 rounded-lg bg-teal-50 dark:bg-teal-900/20 border border-teal-200 dark:border-teal-700 text-teal-700 dark:text-teal-300 font-semibold text-sm flex items-center">
+                          {totalPrice}
                         </div>
                       </div>
                     </div>
+
                     <button
                       onClick={handleAddPrice}
                       className="w-full px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium text-sm"
@@ -1352,113 +1389,6 @@ export default function RMDetail() {
                         ))}
                       </tbody>
                     </table>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* Price History Tab */}
-            {activeTab === "price-history" && (
-              <div className="space-y-4">
-                {/* Filter and Actions */}
-                <div className="flex items-end gap-4">
-                  <div className="flex-1 max-w-xs">
-                    <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wide mb-2">
-                      Filter by Vendor
-                    </label>
-                    <select
-                      value={priceHistoryVendorFilter}
-                      onChange={(e) => setPriceHistoryVendorFilter(e.target.value)}
-                      className="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500 transition-colors text-sm"
-                    >
-                      <option value="">-- All Vendors --</option>
-                      {allVendors.map((vendor) => (
-                        <option key={vendor._id} value={vendor._id}>
-                          {vendor.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <button
-                    onClick={handlePrintPriceHistory}
-                    className="px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition-colors font-medium text-sm flex items-center gap-2"
-                  >
-                    <Printer className="w-4 h-4" />
-                    Print History
-                  </button>
-                </div>
-
-                {priceLogs.length === 0 ? (
-                  <div className="text-center py-12 text-slate-500 dark:text-slate-400">
-                    <p>No price history recorded yet</p>
-                  </div>
-                ) : (
-                  <div className="overflow-x-auto">
-                    {(priceHistoryVendorFilter
-                      ? priceLogs.filter((log) => log.vendorId === priceHistoryVendorFilter)
-                      : priceLogs
-                    ).length === 0 ? (
-                      <div className="text-center py-12 text-slate-500 dark:text-slate-400">
-                        <p>No price changes for this vendor</p>
-                      </div>
-                    ) : (
-                      <table className="w-full min-w-[900px]">
-                        <thead className="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-700">
-                          <tr>
-                            <th className="px-6 py-3 text-left text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
-                              Vendor
-                            </th>
-                            <th className="px-6 py-3 text-left text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
-                              Old Price
-                            </th>
-                            <th className="px-6 py-3 text-left text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
-                              New Price
-                            </th>
-                            <th className="px-6 py-3 text-left text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
-                              Change Date
-                            </th>
-                            <th className="px-6 py-3 text-left text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
-                              Changed By
-                            </th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
-                          {(priceHistoryVendorFilter
-                            ? priceLogs.filter(
-                                (log) => log.vendorId === priceHistoryVendorFilter,
-                              )
-                            : priceLogs
-                          ).map((log) => (
-                            <tr
-                              key={log._id}
-                              className="hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors"
-                            >
-                              <td className="px-6 py-4 text-sm font-medium text-slate-900 dark:text-white">
-                                {log.vendorName}
-                              </td>
-                              <td className="px-6 py-4 text-sm text-slate-600 dark:text-slate-400">
-                                ₹{log.oldPrice.toFixed(2)}
-                                {formatUnit(log.unitName)
-                                  ? ` / ${formatUnit(log.unitName)}`
-                                  : ""}
-                              </td>
-                              <td className="px-6 py-4 text-sm font-semibold text-green-600 dark:text-green-400">
-                                ₹{log.newPrice.toFixed(2)}
-                                {formatUnit(log.unitName)
-                                  ? ` / ${formatUnit(log.unitName)}`
-                                  : ""}
-                              </td>
-                              <td className="px-6 py-4 text-sm text-slate-600 dark:text-slate-400">
-                                {formatDate(log.changeDate)}
-                              </td>
-                              <td className="px-6 py-4 text-sm text-slate-600 dark:text-slate-400">
-                                {log.changedBy}
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    )}
                   </div>
                 )}
               </div>

@@ -1,6 +1,17 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Edit2, Trash2, Check, AlertCircle, Plus, ChevronLeft, ChevronRight, Mail, Phone, MapPin } from "lucide-react";
+import {
+  Edit2,
+  Trash2,
+  Check,
+  AlertCircle,
+  Plus,
+  ChevronLeft,
+  ChevronRight,
+  Mail,
+  Phone,
+  MapPin,
+} from "lucide-react";
 import { Layout } from "@/components/Layout";
 
 interface Vendor {
@@ -10,6 +21,7 @@ interface Vendor {
   mobileNumber: string;
   email: string;
   location: string;
+  gstNumber?: string;
   createdAt: string;
   createdBy: string;
 }
@@ -22,6 +34,7 @@ export default function CreateVendor() {
     mobileNumber: "",
     email: "",
     location: "",
+    gstNumber: "",
   });
 
   const [vendors, setVendors] = useState<Vendor[]>([]);
@@ -87,7 +100,7 @@ export default function CreateVendor() {
     const isDuplicate = vendors.some(
       (vendor) =>
         vendor.name.toLowerCase() === formData.name.toLowerCase() &&
-        vendor._id !== editingId
+        vendor._id !== editingId,
     );
     if (isDuplicate) {
       newErrors.name = "Vendor with this name already exists";
@@ -128,6 +141,7 @@ export default function CreateVendor() {
           mobileNumber: "",
           email: "",
           location: "",
+          gstNumber: "",
         });
         setEditingId(null);
         setErrors({});
@@ -157,6 +171,7 @@ export default function CreateVendor() {
       mobileNumber: vendor.mobileNumber,
       email: vendor.email,
       location: vendor.location,
+      gstNumber: vendor.gstNumber || "",
     });
     setEditingId(vendor._id);
     setShowAddForm(true);
@@ -198,6 +213,7 @@ export default function CreateVendor() {
       mobileNumber: "",
       email: "",
       location: "",
+      gstNumber: "",
     });
     setEditingId(null);
     setErrors({});
@@ -206,7 +222,10 @@ export default function CreateVendor() {
 
   const getFilteredVendors = () => {
     return vendors.filter((vendor) => {
-      if (searchTerm && !vendor.name.toLowerCase().includes(searchTerm.toLowerCase())) {
+      if (
+        searchTerm &&
+        !vendor.name.toLowerCase().includes(searchTerm.toLowerCase())
+      ) {
         return false;
       }
       return true;
@@ -403,6 +422,30 @@ export default function CreateVendor() {
                 )}
               </div>
 
+              <div>
+                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                  GST Number (Optional)
+                </label>
+                <input
+                  type="text"
+                  value={formData.gstNumber}
+                  onChange={(e) =>
+                    setFormData({ ...formData, gstNumber: e.target.value })
+                  }
+                  placeholder="Enter GST number"
+                  className={`w-full px-4 py-2.5 rounded-lg bg-white dark:bg-slate-700 border transition-all ${
+                    errors.gstNumber
+                      ? "border-red-500 dark:border-red-400"
+                      : "border-slate-300 dark:border-slate-600"
+                  } text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500`}
+                />
+                {errors.gstNumber && (
+                  <p className="text-red-600 dark:text-red-400 text-sm mt-1">
+                    {errors.gstNumber}
+                  </p>
+                )}
+              </div>
+
               <div className="flex gap-3 pt-4">
                 <button
                   type="submit"
@@ -417,7 +460,9 @@ export default function CreateVendor() {
                   ) : (
                     <>
                       <Plus className="w-4 h-4" />
-                      <span>{editingId ? "Update Vendor" : "Create Vendor"}</span>
+                      <span>
+                        {editingId ? "Update Vendor" : "Create Vendor"}
+                      </span>
                     </>
                   )}
                 </button>
@@ -461,7 +506,8 @@ export default function CreateVendor() {
 
           <div className="flex items-center justify-between gap-4 mb-6">
             <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
-              All Vendors <span className="text-teal-600">({filteredVendors.length})</span>
+              All Vendors{" "}
+              <span className="text-teal-600">({filteredVendors.length})</span>
             </h2>
             <button
               onClick={() => setShowAddForm(true)}
@@ -500,7 +546,9 @@ export default function CreateVendor() {
             {tableLoading ? (
               <div className="p-8 text-center">
                 <div className="inline-block w-8 h-8 border-4 border-teal-500 border-t-transparent rounded-full animate-spin" />
-                <p className="text-slate-600 dark:text-slate-400 mt-2">Loading vendors...</p>
+                <p className="text-slate-600 dark:text-slate-400 mt-2">
+                  Loading vendors...
+                </p>
               </div>
             ) : paginatedVendors.length === 0 ? (
               <div className="p-8 text-center text-slate-600 dark:text-slate-400">
@@ -576,7 +624,9 @@ export default function CreateVendor() {
 
                 <div className="px-6 py-4 border-t border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 flex items-center justify-between flex-wrap gap-4">
                   <div className="flex items-center gap-2">
-                    <span className="text-sm text-slate-600 dark:text-slate-400">Items per page:</span>
+                    <span className="text-sm text-slate-600 dark:text-slate-400">
+                      Items per page:
+                    </span>
                     <select
                       value={itemsPerPage}
                       onChange={(e) => handleItemsPerPageChange(e.target.value)}
@@ -590,7 +640,9 @@ export default function CreateVendor() {
 
                   <div className="flex items-center gap-4">
                     <span className="text-sm text-slate-600 dark:text-slate-400">
-                      {startIndex + 1} - {Math.min(endIndex, filteredVendors.length)} of {filteredVendors.length}
+                      {startIndex + 1} -{" "}
+                      {Math.min(endIndex, filteredVendors.length)} of{" "}
+                      {filteredVendors.length}
                     </span>
                     <div className="flex items-center gap-2">
                       <button
@@ -605,7 +657,9 @@ export default function CreateVendor() {
                       </span>
                       <button
                         onClick={handleNextPage}
-                        disabled={currentPage === totalPages || totalPages === 0}
+                        disabled={
+                          currentPage === totalPages || totalPages === 0
+                        }
                         className="inline-flex items-center justify-center p-1.5 rounded-lg border border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                       >
                         <ChevronRight className="w-4 h-4" />

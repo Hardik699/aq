@@ -30,7 +30,7 @@ export const handleGetUsers: RequestHandler = async (req, res) => {
           ...user,
           permissions,
         };
-      })
+      }),
     );
 
     res.json({
@@ -51,12 +51,19 @@ export const handleGetUsers: RequestHandler = async (req, res) => {
  */
 export const handleCreateUser: RequestHandler = async (req, res) => {
   try {
-    const { username, email, password, role_id } = req.body;
+    const { username, email, password, role_id, modules } = req.body;
 
     if (!username || !email || !password || !role_id) {
       return res.status(400).json({
         success: false,
         message: "Missing required fields",
+      });
+    }
+
+    if (!modules || !Array.isArray(modules) || modules.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "At least one module must be selected",
       });
     }
 
@@ -91,6 +98,15 @@ export const handleCreateUser: RequestHandler = async (req, res) => {
     };
 
     const result = await db.collection("users").insertOne(newUser);
+    const userId = result.insertedId.toString();
+
+    // Add user modules to user_modules collection
+    const userModules = modules.map((moduleKey: string) => ({
+      user_id: userId,
+      module_key: moduleKey,
+    }));
+
+    await db.collection("user_modules").insertMany(userModules);
 
     // Get permissions for the user
     const permissions = await getUserPermissions(role_id);
@@ -103,6 +119,7 @@ export const handleCreateUser: RequestHandler = async (req, res) => {
         ...newUser,
         password: undefined,
         permissions,
+        modules,
       },
     });
   } catch (error) {
@@ -141,7 +158,7 @@ export const handleUpdateUserRole: RequestHandler = async (req, res) => {
       { _id: new ObjectId(userId) },
       {
         $set: { role_id: parseInt(role_id) },
-      }
+      },
     );
 
     if (result.matchedCount === 0) {
@@ -210,7 +227,7 @@ export const handleUpdateUserStatus: RequestHandler = async (req, res) => {
       { _id: new ObjectId(userId) },
       {
         $set: { status: status },
-      }
+      },
     );
 
     if (result.matchedCount === 0) {

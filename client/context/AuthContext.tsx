@@ -6,6 +6,7 @@ export interface User {
   email: string;
   role_id: number;
   permissions: string[];
+  modules?: string[];
 }
 
 export interface AuthContextType {
@@ -15,10 +16,11 @@ export interface AuthContextType {
   logout: () => void;
   isAuthenticated: boolean;
   hasPermission: (permission: string | string[]) => boolean;
+  canAccess: (module: string) => boolean;
 }
 
 export const AuthContext = createContext<AuthContextType | undefined>(
-  undefined
+  undefined,
 );
 
 interface AuthProviderProps {
@@ -83,7 +85,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         setLoading(false);
       }
     },
-    []
+    [],
   );
 
   const logout = useCallback(() => {
@@ -97,13 +99,24 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     (permission: string | string[]): boolean => {
       if (!user) return false;
 
-      const permissions = Array.isArray(permission)
-        ? permission
-        : [permission];
+      const permissions = Array.isArray(permission) ? permission : [permission];
 
       return permissions.some((p) => user.permissions?.includes(p));
     },
-    [user]
+    [user],
+  );
+
+  const canAccess = useCallback(
+    (module: string): boolean => {
+      if (!user) return false;
+
+      // Admin user can access all modules
+      if (user.username === "admin") return true;
+
+      // Check if user has the module in their modules array
+      return user.modules?.includes(module) || false;
+    },
+    [user],
   );
 
   const value: AuthContextType = {
@@ -113,11 +126,10 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     logout,
     isAuthenticated: !!user,
     hasPermission,
+    canAccess,
   };
 
-  return (
-    <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
 
 export default AuthProvider;

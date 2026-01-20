@@ -97,3 +97,34 @@ export async function getUserWithPermissions(
     return null;
   }
 }
+
+/**
+ * Get all modules assigned to a user (module-based access control)
+ */
+export async function getUserModules(userId: string): Promise<string[]> {
+  const db = getDB();
+  if (!db) return [];
+
+  try {
+    const modules = await db
+      .collection("user_modules")
+      .find({ user_id: userId })
+      .toArray();
+
+    return modules.map((m: any) => m.module_key);
+  } catch (error) {
+    console.error("Error getting user modules:", error);
+    return [];
+  }
+}
+
+/**
+ * Check if a user has access to a module
+ */
+export async function canAccessModule(userId: string, moduleKey: string): Promise<boolean> {
+  // Admin user has access to all modules
+  if (userId === "admin") return true;
+
+  const modules = await getUserModules(userId);
+  return modules.includes(moduleKey);
+}

@@ -67,6 +67,7 @@ export default function UserManagement() {
     password: "",
     role_id: "2",
   });
+  const [editingUserId, setEditingUserId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!hasPermission("user_manage")) {
@@ -150,36 +151,100 @@ export default function UserManagement() {
     }
 
     try {
-      const response = await fetch("/api/users", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          ...formData,
-          role_id: parseInt(formData.role_id),
-          modules: selectedModules,
-        }),
-      });
+      if (editingUserId) {
+        // Update existing user
+        const response = await fetch(`/api/users/${editingUserId}`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            email: formData.email,
+            role_id: parseInt(formData.role_id),
+            modules: selectedModules,
+          }),
+        });
 
-      const data = await response.json();
+        const data = await response.json();
 
-      if (response.ok && data.success) {
-        setMessage("User created successfully");
-        setMessageType("success");
-        setFormData({ username: "", email: "", password: "", role_id: "2" });
-        setSelectedModules([]);
-        setShowForm(false);
-        fetchUsers();
+        if (response.ok && data.success) {
+          setMessage("User updated successfully");
+          setMessageType("success");
+          setFormData({ username: "", email: "", password: "", role_id: "2" });
+          setSelectedModules([]);
+          setShowForm(false);
+          setEditingUserId(null);
+          fetchUsers();
+        } else {
+          setMessage(data.message || "Failed to update user");
+          setMessageType("error");
+        }
       } else {
-        setMessage(data.message || "Failed to create user");
-        setMessageType("error");
+        // Create new user
+        const response = await fetch("/api/users", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            ...formData,
+            role_id: parseInt(formData.role_id),
+            modules: selectedModules,
+          }),
+        });
+
+        const data = await response.json();
+
+        if (response.ok && data.success) {
+          setMessage("User created successfully");
+          setMessageType("success");
+          setFormData({ username: "", email: "", password: "", role_id: "2" });
+          setSelectedModules([]);
+          setShowForm(false);
+          fetchUsers();
+        } else {
+          setMessage(data.message || "Failed to create user");
+          setMessageType("error");
+        }
       }
     } catch (error) {
-      console.error("Error creating user:", error);
+      console.error("Error saving user:", error);
       setMessage("Connection error. Please try again.");
       setMessageType("error");
     }
+  };
+
+  const handleEditUser = async (user: User) => {
+    try {
+      // Fetch user with modules
+      const response = await fetch(`/api/users/${user._id}`);
+      const data = await response.json();
+
+      if (data.success && data.data) {
+        const userData = data.data;
+        setFormData({
+          username: userData.username,
+          email: userData.email,
+          password: "",
+          role_id: userData.role_id.toString(),
+        });
+        setSelectedModules(userData.modules || []);
+        setEditingUserId(user._id);
+        setShowForm(true);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    } catch (error) {
+      console.error("Error fetching user:", error);
+      setMessage("Failed to load user details");
+      setMessageType("error");
+    }
+  };
+
+  const handleCancelEdit = () => {
+    setFormData({ username: "", email: "", password: "", role_id: "2" });
+    setSelectedModules([]);
+    setShowForm(false);
+    setEditingUserId(null);
   };
 
   const handleDeleteUser = async (userId: string, username: string) => {

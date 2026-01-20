@@ -9,6 +9,7 @@ export interface Vendor {
   mobileNumber: string;
   email?: string;
   location: string;
+  gstNumber?: string;
   createdAt: Date;
   updatedAt: Date;
   createdBy: string;
@@ -54,7 +55,7 @@ export const handleCreateVendor: RequestHandler = async (req, res) => {
       .json({ success: false, message: "Database not connected" });
   }
 
-  const { name, personName, mobileNumber, email, location } = req.body;
+  const { name, personName, mobileNumber, email, location, gstNumber } = req.body;
   const username = "admin";
 
   if (!name || !name.trim()) {
@@ -107,6 +108,7 @@ export const handleCreateVendor: RequestHandler = async (req, res) => {
       mobileNumber: mobileNumber.trim(),
       email: email?.trim() || "",
       location: location.trim(),
+      gstNumber: gstNumber?.trim() || "",
       createdAt: new Date(),
       updatedAt: new Date(),
       createdBy: username,
@@ -134,7 +136,7 @@ export const handleUpdateVendor: RequestHandler = async (req, res) => {
   }
 
   const { id } = req.params;
-  const { name, personName, mobileNumber, email, location } = req.body;
+  const { name, personName, mobileNumber, email, location, gstNumber } = req.body;
   const username = "admin";
 
   if (!id) {
@@ -185,6 +187,8 @@ export const handleUpdateVendor: RequestHandler = async (req, res) => {
       changes.email = { from: existing.email, to: email };
     if (location && location !== existing.location)
       changes.location = { from: existing.location, to: location };
+    if (gstNumber !== undefined && gstNumber !== existing.gstNumber)
+      changes.gstNumber = { from: existing.gstNumber, to: gstNumber };
 
     const updateData: Partial<Vendor> = {
       updatedAt: new Date(),
@@ -195,6 +199,7 @@ export const handleUpdateVendor: RequestHandler = async (req, res) => {
     if (mobileNumber) updateData.mobileNumber = mobileNumber.trim();
     if (email !== undefined) updateData.email = email?.trim() || "";
     if (location) updateData.location = location.trim();
+    if (gstNumber !== undefined) updateData.gstNumber = gstNumber?.trim() || "";
 
     const editLogEntry = {
       timestamp: new Date(),

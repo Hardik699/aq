@@ -1,6 +1,6 @@
 import { RequestHandler } from "express";
 import { getDB, getConnectionStatus } from "../db";
-import { getUserPermissions } from "../rbac";
+import { getUserPermissions, getUserModules } from "../rbac";
 import { LoginRequest, LoginResponse } from "@shared/api";
 
 export const handleLogin: RequestHandler = async (req, res) => {
@@ -40,6 +40,9 @@ export const handleLogin: RequestHandler = async (req, res) => {
       // Get user permissions based on role
       const permissions = await getUserPermissions(user.role_id);
 
+      // Get user modules for module-based access control
+      const modules = await getUserModules(user._id.toString());
+
       // In production, use JWT token
       const token = Buffer.from(`${username}:${Date.now()}`).toString("base64");
 
@@ -52,6 +55,7 @@ export const handleLogin: RequestHandler = async (req, res) => {
           email: user.email,
           role_id: user.role_id,
           permissions: permissions,
+          modules: modules,
         },
         token: token,
       } as LoginResponse);

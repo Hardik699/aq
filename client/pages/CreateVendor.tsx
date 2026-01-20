@@ -10,6 +10,7 @@ interface Vendor {
   mobileNumber: string;
   email: string;
   location: string;
+  gstNumber?: string;
   createdAt: string;
   createdBy: string;
 }
@@ -22,6 +23,7 @@ export default function CreateVendor() {
     mobileNumber: "",
     email: "",
     location: "",
+    gstNumber: "",
   });
 
   const [vendors, setVendors] = useState<Vendor[]>([]);
@@ -128,6 +130,7 @@ export default function CreateVendor() {
           mobileNumber: "",
           email: "",
           location: "",
+          gstNumber: "",
         });
         setEditingId(null);
         setErrors({});
@@ -157,6 +160,7 @@ export default function CreateVendor() {
       mobileNumber: vendor.mobileNumber,
       email: vendor.email,
       location: vendor.location,
+      gstNumber: vendor.gstNumber || "",
     });
     setEditingId(vendor._id);
     setShowAddForm(true);
@@ -198,6 +202,7 @@ export default function CreateVendor() {
       mobileNumber: "",
       email: "",
       location: "",
+      gstNumber: "",
     });
     setEditingId(null);
     setErrors({});
@@ -399,6 +404,30 @@ export default function CreateVendor() {
                 {errors.location && (
                   <p className="text-red-600 dark:text-red-400 text-sm mt-1">
                     {errors.location}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                  GST Number (Optional)
+                </label>
+                <input
+                  type="text"
+                  value={formData.gstNumber}
+                  onChange={(e) =>
+                    setFormData({ ...formData, gstNumber: e.target.value })
+                  }
+                  placeholder="Enter GST number"
+                  className={`w-full px-4 py-2.5 rounded-lg bg-white dark:bg-slate-700 border transition-all ${
+                    errors.gstNumber
+                      ? "border-red-500 dark:border-red-400"
+                      : "border-slate-300 dark:border-slate-600"
+                  } text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500`}
+                />
+                {errors.gstNumber && (
+                  <p className="text-red-600 dark:text-red-400 text-sm mt-1">
+                    {errors.gstNumber}
                   </p>
                 )}
               </div>

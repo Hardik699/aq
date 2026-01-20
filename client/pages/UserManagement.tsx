@@ -34,6 +34,17 @@ interface Permission {
   description: string;
 }
 
+// Available modules for assignment
+const AVAILABLE_MODULES = [
+  { key: "DASHBOARD", label: "Dashboard" },
+  { key: "CATEGORY_UNIT", label: "Category & Unit" },
+  { key: "RAW_MATERIAL", label: "Raw Material" },
+  { key: "RAW_MATERIAL_COSTING", label: "Raw Material Costing" },
+  { key: "USER_MANAGEMENT", label: "User Management" },
+  { key: "REPORTS", label: "Reports" },
+  { key: "SETTINGS", label: "Settings" },
+];
+
 export default function UserManagement() {
   const navigate = useNavigate();
   const { hasPermission } = useAuth();
@@ -48,7 +59,7 @@ export default function UserManagement() {
   );
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
-  const [selectedPermissions, setSelectedPermissions] = useState<string[]>([]);
+  const [selectedModules, setSelectedModules] = useState<string[]>([]);
 
   const [formData, setFormData] = useState({
     username: "",

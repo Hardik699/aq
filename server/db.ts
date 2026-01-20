@@ -62,25 +62,101 @@ async function initializeCollections() {
     if (!collectionNames.includes("permissions")) {
       await db.createCollection("permissions");
       const permissionsData = [
-        { permission_id: 1, permission_key: "dashboard_view", description: "View Dashboard" },
-        { permission_id: 2, permission_key: "rm_view", description: "View Raw Materials" },
-        { permission_id: 3, permission_key: "rm_add", description: "Add Raw Materials" },
-        { permission_id: 4, permission_key: "rm_edit", description: "Edit Raw Materials" },
-        { permission_id: 5, permission_key: "recipe_view", description: "View Recipes" },
-        { permission_id: 6, permission_key: "recipe_add", description: "Add Recipes" },
-        { permission_id: 7, permission_key: "recipe_edit", description: "Edit Recipes" },
-        { permission_id: 8, permission_key: "category_view", description: "View Categories" },
-        { permission_id: 9, permission_key: "category_add", description: "Add Categories" },
-        { permission_id: 10, permission_key: "subcategory_view", description: "View SubCategories" },
-        { permission_id: 11, permission_key: "subcategory_add", description: "Add SubCategories" },
-        { permission_id: 12, permission_key: "unit_view", description: "View Units" },
-        { permission_id: 13, permission_key: "unit_add", description: "Add Units" },
-        { permission_id: 14, permission_key: "vendor_view", description: "View Vendors" },
-        { permission_id: 15, permission_key: "vendor_add", description: "Add Vendors" },
-        { permission_id: 16, permission_key: "vendor_edit", description: "Edit Vendors" },
-        { permission_id: 17, permission_key: "quotation_view", description: "View Quotations" },
-        { permission_id: 18, permission_key: "quotation_add", description: "Add Quotations" },
-        { permission_id: 19, permission_key: "user_manage", description: "Manage Users" },
+        {
+          permission_id: 1,
+          permission_key: "dashboard_view",
+          description: "View Dashboard",
+        },
+        {
+          permission_id: 2,
+          permission_key: "rm_view",
+          description: "View Raw Materials",
+        },
+        {
+          permission_id: 3,
+          permission_key: "rm_add",
+          description: "Add Raw Materials",
+        },
+        {
+          permission_id: 4,
+          permission_key: "rm_edit",
+          description: "Edit Raw Materials",
+        },
+        {
+          permission_id: 5,
+          permission_key: "recipe_view",
+          description: "View Recipes",
+        },
+        {
+          permission_id: 6,
+          permission_key: "recipe_add",
+          description: "Add Recipes",
+        },
+        {
+          permission_id: 7,
+          permission_key: "recipe_edit",
+          description: "Edit Recipes",
+        },
+        {
+          permission_id: 8,
+          permission_key: "category_view",
+          description: "View Categories",
+        },
+        {
+          permission_id: 9,
+          permission_key: "category_add",
+          description: "Add Categories",
+        },
+        {
+          permission_id: 10,
+          permission_key: "subcategory_view",
+          description: "View SubCategories",
+        },
+        {
+          permission_id: 11,
+          permission_key: "subcategory_add",
+          description: "Add SubCategories",
+        },
+        {
+          permission_id: 12,
+          permission_key: "unit_view",
+          description: "View Units",
+        },
+        {
+          permission_id: 13,
+          permission_key: "unit_add",
+          description: "Add Units",
+        },
+        {
+          permission_id: 14,
+          permission_key: "vendor_view",
+          description: "View Vendors",
+        },
+        {
+          permission_id: 15,
+          permission_key: "vendor_add",
+          description: "Add Vendors",
+        },
+        {
+          permission_id: 16,
+          permission_key: "vendor_edit",
+          description: "Edit Vendors",
+        },
+        {
+          permission_id: 17,
+          permission_key: "quotation_view",
+          description: "View Quotations",
+        },
+        {
+          permission_id: 18,
+          permission_key: "quotation_add",
+          description: "Add Quotations",
+        },
+        {
+          permission_id: 19,
+          permission_key: "user_manage",
+          description: "Manage Users",
+        },
       ] as any[];
       await db.collection("permissions").insertMany(permissionsData);
       console.log("✅ Permissions collection initialized");
@@ -164,7 +240,9 @@ async function initializeCollections() {
         status: "active",
         createdAt: new Date(),
       });
-      console.log("✅ Default admin user created with credentials: admin / admin@");
+      console.log(
+        "✅ Default admin user created with credentials: admin / admin@",
+      );
     } else if (!defaultUser.role_id) {
       // Update existing user to have role_id if missing
       await db.collection("users").updateOne(
@@ -175,7 +253,7 @@ async function initializeCollections() {
             status: "active",
             email: "admin@faction.local",
           },
-        }
+        },
       );
       console.log("✅ Default admin user updated with role_id and status");
     } else {

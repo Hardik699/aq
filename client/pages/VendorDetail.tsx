@@ -41,7 +41,9 @@ export default function VendorDetail() {
     gstNumber: "",
   });
   const [message, setMessage] = useState("");
-  const [messageType, setMessageType] = useState<"success" | "error">("success");
+  const [messageType, setMessageType] = useState<"success" | "error">(
+    "success",
+  );
   const [saveLoading, setSaveLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -146,8 +148,7 @@ export default function VendorDetail() {
   };
 
   const handleDelete = async () => {
-    if (!confirm("Are you sure you want to delete this vendor?") || !id)
-      return;
+    if (!confirm("Are you sure you want to delete this vendor?") || !id) return;
 
     try {
       const response = await fetch(`/api/vendors/${id}`, {
@@ -207,9 +208,7 @@ export default function VendorDetail() {
       <Layout title="Vendor Not Found">
         <div className="text-center p-8">
           <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-4" />
-          <p className="text-slate-600 dark:text-slate-400">
-            Vendor not found
-          </p>
+          <p className="text-slate-600 dark:text-slate-400">Vendor not found</p>
           <button
             onClick={() => navigate("/create-vendor")}
             className="mt-4 text-teal-600 hover:text-teal-700 dark:text-teal-400 font-medium"

@@ -30,7 +30,7 @@ export const handleGetUsers: RequestHandler = async (req, res) => {
           ...user,
           permissions,
         };
-      })
+      }),
     );
 
     res.json({
@@ -158,7 +158,7 @@ export const handleUpdateUserRole: RequestHandler = async (req, res) => {
       { _id: new ObjectId(userId) },
       {
         $set: { role_id: parseInt(role_id) },
-      }
+      },
     );
 
     if (result.matchedCount === 0) {
@@ -227,7 +227,7 @@ export const handleUpdateUserStatus: RequestHandler = async (req, res) => {
       { _id: new ObjectId(userId) },
       {
         $set: { status: status },
-      }
+      },
     );
 
     if (result.matchedCount === 0) {

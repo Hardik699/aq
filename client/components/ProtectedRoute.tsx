@@ -35,10 +35,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
     return <Navigate to="/" replace />;
   }
 
-  if (
-    requiredPermission &&
-    !hasPermission(requiredPermission)
-  ) {
+  if (requiredPermission && !hasPermission(requiredPermission)) {
     return (
       fallback || (
         <div className="flex items-center justify-center min-h-screen">
@@ -55,10 +52,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
     );
   }
 
-  if (
-    requiredModule &&
-    !canAccess(requiredModule)
-  ) {
+  if (requiredModule && !canAccess(requiredModule)) {
     return (
       fallback || (
         <div className="flex items-center justify-center min-h-screen">

@@ -52,10 +52,22 @@ export function Sidebar() {
       icon: Package,
       module: "CATEGORY_UNIT",
       submenu: [
-        { label: "Create Category", path: "/create-category", permission: "category_add" },
-        { label: "Create Sub Category", path: "/create-subcategory", permission: "subcategory_add" },
+        {
+          label: "Create Category",
+          path: "/create-category",
+          permission: "category_add",
+        },
+        {
+          label: "Create Sub Category",
+          path: "/create-subcategory",
+          permission: "subcategory_add",
+        },
         { label: "Create Unit", path: "/create-unit", permission: "unit_add" },
-        { label: "Create Vendor", path: "/create-vendor", permission: "vendor_add" },
+        {
+          label: "Create Vendor",
+          path: "/create-vendor",
+          permission: "vendor_add",
+        },
       ],
     },
     {

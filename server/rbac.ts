@@ -37,7 +37,7 @@ export async function getUserPermissions(roleId: number): Promise<string[]> {
  */
 export async function hasPermission(
   roleId: number,
-  requiredPermission: string
+  requiredPermission: string,
 ): Promise<boolean> {
   const permissions = await getUserPermissions(roleId);
   return permissions.includes(requiredPermission);
@@ -48,7 +48,7 @@ export async function hasPermission(
  */
 export async function hasAnyPermission(
   roleId: number,
-  requiredPermissions: string[]
+  requiredPermissions: string[],
 ): Promise<boolean> {
   const permissions = await getUserPermissions(roleId);
   return requiredPermissions.some((perm) => permissions.includes(perm));
@@ -59,7 +59,7 @@ export async function hasAnyPermission(
  */
 export async function hasAllPermissions(
   roleId: number,
-  requiredPermissions: string[]
+  requiredPermissions: string[],
 ): Promise<boolean> {
   const permissions = await getUserPermissions(roleId);
   return requiredPermissions.every((perm) => permissions.includes(perm));
@@ -69,7 +69,7 @@ export async function hasAllPermissions(
  * Get user with permissions
  */
 export async function getUserWithPermissions(
-  userId: string
+  userId: string,
 ): Promise<UserWithPermissions | null> {
   const db = getDB();
   if (!db) return null;
@@ -77,7 +77,7 @@ export async function getUserWithPermissions(
   try {
     const { ObjectId } = await import("mongodb");
     const user = await db.collection("users").findOne({
-      _id: new ObjectId(userId)
+      _id: new ObjectId(userId),
     });
     if (!user) return null;
 
@@ -121,7 +121,10 @@ export async function getUserModules(userId: string): Promise<string[]> {
 /**
  * Check if a user has access to a module
  */
-export async function canAccessModule(userId: string, moduleKey: string): Promise<boolean> {
+export async function canAccessModule(
+  userId: string,
+  moduleKey: string,
+): Promise<boolean> {
   // Admin user has access to all modules
   if (userId === "admin") return true;
 

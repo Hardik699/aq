@@ -121,9 +121,13 @@ export default function RMDetail() {
   });
 
   // Calculate total price whenever quantity or price changes
-  const totalPrice = addPriceFormData.quantity && addPriceFormData.price
-    ? (parseFloat(addPriceFormData.quantity) * parseFloat(addPriceFormData.price)).toFixed(2)
-    : "0.00";
+  const totalPrice =
+    addPriceFormData.quantity && addPriceFormData.price
+      ? (
+          parseFloat(addPriceFormData.quantity) *
+          parseFloat(addPriceFormData.price)
+        ).toFixed(2)
+      : "0.00";
 
   useEffect(() => {
     const token = localStorage.getItem("auth_token");
@@ -455,7 +459,12 @@ export default function RMDetail() {
         setMessage("Price added successfully");
         setMessageType("success");
         setShowAddPriceForm(false);
-        setAddPriceFormData({ vendorId: "", quantity: "", price: "", billNumber: "" });
+        setAddPriceFormData({
+          vendorId: "",
+          quantity: "",
+          price: "",
+          billNumber: "",
+        });
         setTimeout(() => {
           fetchAllData();
         }, 500);
@@ -807,7 +816,8 @@ export default function RMDetail() {
                             {purchase.quantity} {formatUnit(purchase.unitName)}
                           </td>
                           <td className="px-6 py-4 text-sm font-semibold text-teal-600 dark:text-teal-400">
-                            ₹{purchase.price.toFixed(2)}/{formatUnit(purchase.unitName)}
+                            ₹{purchase.price.toFixed(2)}/
+                            {formatUnit(purchase.unitName)}
                           </td>
                           <td className="px-6 py-4 text-sm font-semibold text-slate-900 dark:text-white">
                             ₹{totalAmount.toFixed(2)}
@@ -1383,7 +1393,6 @@ export default function RMDetail() {
                 )}
               </div>
             )}
-
           </div>
         </div>
       </div>

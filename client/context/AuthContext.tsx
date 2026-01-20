@@ -20,7 +20,7 @@ export interface AuthContextType {
 }
 
 export const AuthContext = createContext<AuthContextType | undefined>(
-  undefined
+  undefined,
 );
 
 interface AuthProviderProps {
@@ -85,7 +85,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         setLoading(false);
       }
     },
-    []
+    [],
   );
 
   const logout = useCallback(() => {
@@ -99,13 +99,11 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     (permission: string | string[]): boolean => {
       if (!user) return false;
 
-      const permissions = Array.isArray(permission)
-        ? permission
-        : [permission];
+      const permissions = Array.isArray(permission) ? permission : [permission];
 
       return permissions.some((p) => user.permissions?.includes(p));
     },
-    [user]
+    [user],
   );
 
   const canAccess = useCallback(
@@ -118,7 +116,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       // Check if user has the module in their modules array
       return user.modules?.includes(module) || false;
     },
-    [user]
+    [user],
   );
 
   const value: AuthContextType = {
@@ -131,9 +129,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     canAccess,
   };
 
-  return (
-    <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
 
 export default AuthProvider;

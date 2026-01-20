@@ -55,7 +55,8 @@ export const handleCreateVendor: RequestHandler = async (req, res) => {
       .json({ success: false, message: "Database not connected" });
   }
 
-  const { name, personName, mobileNumber, email, location, gstNumber } = req.body;
+  const { name, personName, mobileNumber, email, location, gstNumber } =
+    req.body;
   const username = "admin";
 
   if (!name || !name.trim()) {
@@ -94,12 +95,10 @@ export const handleCreateVendor: RequestHandler = async (req, res) => {
       .collection("vendors")
       .findOne({ name: name.trim() });
     if (existing) {
-      return res
-        .status(400)
-        .json({
-          success: false,
-          message: "Vendor with this name already exists",
-        });
+      return res.status(400).json({
+        success: false,
+        message: "Vendor with this name already exists",
+      });
     }
 
     const newVendor: Vendor = {
@@ -136,7 +135,8 @@ export const handleUpdateVendor: RequestHandler = async (req, res) => {
   }
 
   const { id } = req.params;
-  const { name, personName, mobileNumber, email, location, gstNumber } = req.body;
+  const { name, personName, mobileNumber, email, location, gstNumber } =
+    req.body;
   const username = "admin";
 
   if (!id) {
@@ -167,12 +167,10 @@ export const handleUpdateVendor: RequestHandler = async (req, res) => {
         .collection("vendors")
         .findOne({ name: name.trim() });
       if (duplicate) {
-        return res
-          .status(400)
-          .json({
-            success: false,
-            message: "Vendor with this name already exists",
-          });
+        return res.status(400).json({
+          success: false,
+          message: "Vendor with this name already exists",
+        });
       }
     }
 

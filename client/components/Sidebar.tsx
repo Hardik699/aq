@@ -167,11 +167,7 @@ export function Sidebar() {
       >
         <nav className="p-4 pt-6 space-y-2">
           {menuItems
-            .filter((item) => {
-              // Show item if no permission required, or user has the permission
-              if (!item.permission) return true;
-              return hasPermission(item.permission);
-            })
+            .filter((item) => checkAccess(item))
             .map((item, index) => (
               <div key={index}>
                 {item.submenu ? (

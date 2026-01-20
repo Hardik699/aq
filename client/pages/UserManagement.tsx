@@ -143,12 +143,13 @@ export default function UserManagement() {
       return;
     }
 
-    try {
-      // Filter out invalid permissions (keep only numeric IDs)
-      const validPermissions = selectedPermissions
-        .map((p) => parseInt(p))
-        .filter((num) => !isNaN(num));
+    if (selectedModules.length === 0) {
+      setMessage("Please select at least one module");
+      setMessageType("error");
+      return;
+    }
 
+    try {
       const response = await fetch("/api/users", {
         method: "POST",
         headers: {
@@ -157,7 +158,7 @@ export default function UserManagement() {
         body: JSON.stringify({
           ...formData,
           role_id: parseInt(formData.role_id),
-          permissions: validPermissions,
+          modules: selectedModules,
         }),
       });
 
@@ -167,7 +168,7 @@ export default function UserManagement() {
         setMessage("User created successfully");
         setMessageType("success");
         setFormData({ username: "", email: "", password: "", role_id: "2" });
-        setSelectedPermissions([]);
+        setSelectedModules([]);
         setShowForm(false);
         fetchUsers();
       } else {

@@ -1074,17 +1074,6 @@ export default function RMDetail() {
                 <ChefHat className="w-4 h-4 inline mr-2" />
                 Recipe
               </button>
-              <button
-                onClick={() => setActiveTab("price-history")}
-                className={`flex-shrink-0 px-6 py-4 text-sm font-medium transition-colors border-b-2 ${
-                  activeTab === "price-history"
-                    ? "border-teal-600 text-teal-600 dark:text-teal-400"
-                    : "border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-300"
-                }`}
-              >
-                <History className="w-4 h-4 inline mr-2" />
-                Price History
-              </button>
             </div>
           </div>
 
@@ -1357,112 +1346,6 @@ export default function RMDetail() {
               </div>
             )}
 
-            {/* Price History Tab */}
-            {activeTab === "price-history" && (
-              <div className="space-y-4">
-                {/* Filter and Actions */}
-                <div className="flex items-end gap-4">
-                  <div className="flex-1 max-w-xs">
-                    <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wide mb-2">
-                      Filter by Vendor
-                    </label>
-                    <select
-                      value={priceHistoryVendorFilter}
-                      onChange={(e) => setPriceHistoryVendorFilter(e.target.value)}
-                      className="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500 transition-colors text-sm"
-                    >
-                      <option value="">-- All Vendors --</option>
-                      {allVendors.map((vendor) => (
-                        <option key={vendor._id} value={vendor._id}>
-                          {vendor.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <button
-                    onClick={handlePrintPriceHistory}
-                    className="px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition-colors font-medium text-sm flex items-center gap-2"
-                  >
-                    <Printer className="w-4 h-4" />
-                    Print History
-                  </button>
-                </div>
-
-                {priceLogs.length === 0 ? (
-                  <div className="text-center py-12 text-slate-500 dark:text-slate-400">
-                    <p>No price history recorded yet</p>
-                  </div>
-                ) : (
-                  <div className="overflow-x-auto">
-                    {(priceHistoryVendorFilter
-                      ? priceLogs.filter((log) => log.vendorId === priceHistoryVendorFilter)
-                      : priceLogs
-                    ).length === 0 ? (
-                      <div className="text-center py-12 text-slate-500 dark:text-slate-400">
-                        <p>No price changes for this vendor</p>
-                      </div>
-                    ) : (
-                      <table className="w-full min-w-[900px]">
-                        <thead className="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-700">
-                          <tr>
-                            <th className="px-6 py-3 text-left text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
-                              Vendor
-                            </th>
-                            <th className="px-6 py-3 text-left text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
-                              Old Price
-                            </th>
-                            <th className="px-6 py-3 text-left text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
-                              New Price
-                            </th>
-                            <th className="px-6 py-3 text-left text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
-                              Change Date
-                            </th>
-                            <th className="px-6 py-3 text-left text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
-                              Changed By
-                            </th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
-                          {(priceHistoryVendorFilter
-                            ? priceLogs.filter(
-                                (log) => log.vendorId === priceHistoryVendorFilter,
-                              )
-                            : priceLogs
-                          ).map((log) => (
-                            <tr
-                              key={log._id}
-                              className="hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors"
-                            >
-                              <td className="px-6 py-4 text-sm font-medium text-slate-900 dark:text-white">
-                                {log.vendorName}
-                              </td>
-                              <td className="px-6 py-4 text-sm text-slate-600 dark:text-slate-400">
-                                ₹{log.oldPrice.toFixed(2)}
-                                {formatUnit(log.unitName)
-                                  ? ` / ${formatUnit(log.unitName)}`
-                                  : ""}
-                              </td>
-                              <td className="px-6 py-4 text-sm font-semibold text-green-600 dark:text-green-400">
-                                ₹{log.newPrice.toFixed(2)}
-                                {formatUnit(log.unitName)
-                                  ? ` / ${formatUnit(log.unitName)}`
-                                  : ""}
-                              </td>
-                              <td className="px-6 py-4 text-sm text-slate-600 dark:text-slate-400">
-                                {formatDate(log.changeDate)}
-                              </td>
-                              <td className="px-6 py-4 text-sm text-slate-600 dark:text-slate-400">
-                                {log.changedBy}
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    )}
-                  </div>
-                )}
-              </div>
-            )}
           </div>
         </div>
       </div>

@@ -79,11 +79,8 @@ export function Sidebar() {
   ];
 
   const renderSubmenu = (submenu: any[], level = 0, parentLabel?: string) => {
-    // Filter items by permission
-    const filteredSubmenu = submenu.filter((item) => {
-      if (!item.permission) return true;
-      return hasPermission(item.permission);
-    });
+    // Filter items by permission/module
+    const filteredSubmenu = submenu.filter((item) => checkAccess(item));
 
     if (filteredSubmenu.length === 0) return null;
 

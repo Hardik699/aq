@@ -388,49 +388,46 @@ export default function UserManagement() {
                 </div>
               </div>
 
-              {/* Permissions Display */}
+              {/* Modules Selection */}
               <div className="mt-6 p-4 bg-slate-50 dark:bg-slate-700/50 rounded-lg border border-slate-200 dark:border-slate-600">
                 <h4 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-4">
-                  Permissions for Selected Role
+                  Select Modules to Grant Access
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {permissions
-                    .filter((perm) => perm.permission_id) // Only show permissions with valid IDs
-                    .map((perm) => {
-                      const permKey = String(perm.permission_id);
-                      const isChecked = selectedPermissions.includes(permKey);
-                      return (
-                        <label
-                          key={permKey}
-                          className={`flex items-start gap-3 p-3 rounded cursor-pointer transition-all border ${
-                            isChecked
-                              ? "bg-teal-50 dark:bg-teal-900/30 border-teal-300 dark:border-teal-700"
-                              : "border-slate-200 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700/50"
-                          }`}
-                        >
-                          <input
-                            type="checkbox"
-                            checked={isChecked}
-                            onChange={() => handleTogglePermission(permKey)}
-                            className="w-5 h-5 rounded border-2 border-teal-500 mt-0.5 flex-shrink-0 cursor-pointer accent-teal-500"
-                          />
-                          <div className="flex-1 min-w-0">
-                            <p
-                              className={`text-sm font-medium ${
-                                isChecked
-                                  ? "text-teal-700 dark:text-teal-300"
-                                  : "text-slate-700 dark:text-slate-300"
-                              }`}
-                            >
-                              {perm.description}
-                            </p>
-                            <p className="text-xs text-slate-500 dark:text-slate-400">
-                              {perm.permission_key}
-                            </p>
-                          </div>
-                        </label>
-                      );
-                    })}
+                  {AVAILABLE_MODULES.map((module) => {
+                    const isChecked = selectedModules.includes(module.key);
+                    return (
+                      <label
+                        key={module.key}
+                        className={`flex items-start gap-3 p-3 rounded cursor-pointer transition-all border ${
+                          isChecked
+                            ? "bg-teal-50 dark:bg-teal-900/30 border-teal-300 dark:border-teal-700"
+                            : "border-slate-200 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700/50"
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={isChecked}
+                          onChange={() => handleToggleModule(module.key)}
+                          className="w-5 h-5 rounded border-2 border-teal-500 mt-0.5 flex-shrink-0 cursor-pointer accent-teal-500"
+                        />
+                        <div className="flex-1 min-w-0">
+                          <p
+                            className={`text-sm font-medium ${
+                              isChecked
+                                ? "text-teal-700 dark:text-teal-300"
+                                : "text-slate-700 dark:text-slate-300"
+                            }`}
+                          >
+                            {module.label}
+                          </p>
+                          <p className="text-xs text-slate-500 dark:text-slate-400">
+                            {module.key}
+                          </p>
+                        </div>
+                      </label>
+                    );
+                  })}
                 </div>
               </div>
 
